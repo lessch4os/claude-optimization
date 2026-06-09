@@ -1,0 +1,31 @@
+# .workmux.yaml
+
+# 1. The Default Agent
+# Usa Claude Code. Cuando ejecutes `workmux add`, sabrá qué CLI levantar.
+agent: claude
+
+# 2. State Ergonomics (Files and Dependencies)
+# This is key so the worktree starts in 1 second and not in 3 minutes.
+files:
+  symlink:
+    - node_modules      # We share dependencies to avoid reinstalling
+    - .claudeignore     # We keep the context exclusion rules
+  copy:
+    - .env              # Each worktree has its own copy of the DB credentials
+
+# 3. Initialization Ergonomics (Hooks)
+# Ensures that this worktree's database is synchronized with the current schema
+post_create:
+  - "npm run db:push"
+
+# 4. Visual Ergonomics (Tmux Layout)
+# Designed for your flow: Code on top, Agent on bottom.
+panes:
+  # Panel superior: Neovim (foco automático)
+  - command: nvim
+    focus: true
+  
+  # Panel inferior: El agente (Claude Code)
+  - command: <agent>
+    split: horizontal
+    percentage: 35
